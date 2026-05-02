@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FisioSalas Pro - Gestão Integrada para Clínicas de Fisioterapia</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --primary: #185FA5;
+            --primary-dark: #124a82;
+            --primary-light: #e8f4fd;
+            --secondary: #3B6D11;
+            --secondary-light: #eef7e6;
+            --accent: #f39c12;
+            --danger: #e74c3c;
+            --dark: #1a1a2e;
+            --gray: #6c757d;
+            --light-gray: #f8f9fa;
+            --white: #ffffff;
+            --shadow: 0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 40px rgba(0,0,0,0.12);
+            --radius: 12px;
+            --radius-lg: 20px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; color: var(--dark); line-height: 1.6; overflow-x: hidden; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--light-gray); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+
+        /* Header */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(255,255,255,0.95); backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        header.scrolled { box-shadow: var(--shadow); }
+
+        .header-container {
+            max-width: 1200px; margin: 0 auto; padding: 15px 20px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .logo { display: flex; align-items: center; gap: 12px; }
+        .logo-icon {
+            width: 45px; height: 45px; background: var(--primary);
+            border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 20px;
+        }
+        .logo-text h1 { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1; }
+        .logo-text span { font-size: 11px; color: var(--gray); font-weight: 500; letter-spacing: 1px; }
+
+        nav { display: flex; gap: 30px; align-items: center; }
+        nav a {
+            text-decoration: none; color: var(--dark); font-weight: 500; font-size: 14px;
+            transition: color 0.3s; position: relative;
+        }
+        nav a:hover { color: var(--primary); }
+        nav a::after {
+            content: ''; position: absolute; bottom: -5px; left: 0; width: 0; height: 2px;
+            background: var(--primary); transition: width 0.3s;
+        }
+        nav a:hover::after { width: 100%; }
+
+        .btn {
+            padding: 12px 28px; border-radius: 8px; border: none; cursor: pointer;
+            font-weight: 600; font-size: 14px; transition: all 0.3s; text-decoration: none;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-primary {
+            background: var(--primary); color: white;
+            box-shadow: 0 4px 15px rgba(24,95,165,0.3);
+        }
+        .btn-primary:hover {
+            background: var(--primary-dark); transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(24,95,165,0.4);
+        }
+        .btn-outline {
+            background: transparent; color: var(--primary); border: 2px solid var(--primary);
+        }
+        .btn-outline:hover { background: var(--primary); color: white; }
+        .btn-success {
+            background: var(--secondary); color: white;
+            box-shadow: 0 4px 15px rgba(59,109,17,0.3);
+        }
+        .btn-success:hover { background: #2d5a0d; transform: translateY(-2px); }
+        .btn-lg { padding: 16px 36px; font-size: 16px; }
+        .btn-whatsapp { background: #25D366; color: white; }
+        .btn-whatsapp:hover { background: #1da851; }
+
+        .mobile-menu-btn { display: none; font-size: 24px; color: var(--primary); cursor: pointer; }
+
+        /* Hero */
+        .hero {
+            min-height: 100vh; display: flex; align-items: center;
+            background: linear-gradient(135deg, var(--primary-light) 0%, #fff 50%, var(--secondary-light) 100%);
+            padding: 120px 20px 80px; position: relative; overflow: hidden;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: -50%; right: -20%; width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(24,95,165,0.08) 0%, transparent 70%);
+            animation: float 8s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-30px, -30px); }
+        }
+
+        .hero-container {
+            max-width: 1200px; margin: 0 auto; display: grid;
+            grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+        }
+        .hero-content h2 {
+            font-size: 52px; font-weight: 900; line-height: 1.1; margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero-content p {
+            font-size: 18px; color: var(--gray); margin-bottom: 30px; line-height: 1.7;
+        }
+        .hero-badges { display: flex; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .badge {
+            padding: 8px 16px; background: white; border-radius: 20px;
+            font-size: 13px; font-weight: 600; color: var(--primary);
+            box-shadow: var(--shadow); display: flex; align-items: center; gap: 6px;
+        }
+        .hero-buttons { display: flex; gap: 15px; flex-wrap: wrap; }
+
+        .hero-visual {
+            position: relative;
+            animation: fadeInUp 1s ease;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-visual .dashboard-mockup {
+            background: white; border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg); padding: 20px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .mockup-header {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #eee;
+        }
+        .mockup-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+        }
+        .mockup-cell {
+            background: var(--light-gray); border-radius: 8px; padding: 15px 10px;
+            text-align: center; font-size: 11px; color: var(--gray);
+        }
+        .mockup-cell.booked {
+            background: var(--primary-light); color: var(--primary);
+            font-weight: 600; border-left: 3px solid var(--primary);
+        }
+        .mockup-cell.pilates { background: #fff3e0; color: #e65100; border-left-color: #e65100; }
+        .mockup-cell.rpg { background: #fce4ec; color: #c2185b; border-left-color: #c2185b; }
+
+        /* Stats Bar */
+        .stats-bar {
+            background: var(--dark); padding: 40px 20px; color: white;
+        }
+        .stats-container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px;
+        }
+        .stat-item { text-align: center; }
+        .stat-number { font-size: 36px; font-weight: 900; color: var(--accent); }
+        .stat-label { font-size: 14px; opacity: 0.8; margin-top: 5px; }
+
+        /* Sections */
+        section { padding: 80px 20px; }
+        .section-container { max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header h3 {
+            font-size: 36px; font-weight: 800; margin-bottom: 15px;
+            color: var(--dark);
+        }
+        .section-header p { font-size: 18px; color: var(--gray); max-width: 600px; margin: 0 auto; }
+        .section-tag {
+            display: inline-block; padding: 6px 16px; background: var(--primary-light);
+            color: var(--primary); border-radius: 20px; font-size: 12px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 1px; margin-bottom: 15px;
+        }
+
+        /* Features */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;
+        }
+        .feature-card {
+            background: white; border-radius: var(--radius-lg); padding: 35px;
+            box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.03);
+            transition: all 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px); box-shadow: var(--shadow-lg);
+        }
+        .feature-icon {
+            width: 60px; height: 60px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; margin-bottom: 20px;
+        }
+        .feature-card h4 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+        .feature-card p { color: var(--gray); font-size: 15px; line-height: 1.7; }
+
+        /* Pricing */
+        .pricing-section { background: var(--light-gray); }
+        .pricing-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 25px;
+        }
+        .pricing-card {
+            background: white; border-radius: var(--radius-lg); padding: 40px 30px;
+            box-shadow: var(--shadow); text-align: center; position: relative;
+            transition: all 0.3s ease; border: 2px solid transparent;
+        }
+        .pricing-card:hover { transform: translateY(-8px); box-shadow: var(--shadow-lg); }
+        .pricing-card.popular {
+            border-color: var(--primary); transform: scale(1.05);
+            box-shadow: 0 8px 30px rgba(24,95,165,0.15);
+        }
+        .pricing-card.popular:hover { transform: scale(1.08) translateY(-5px); }
+
+        .popular-badge {
+            position: absolute; top: -12px; left: 50%; transform: translateX(-50%);
+            background: var(--primary); color: white; padding: 6px 20px;
+            border-radius: 20px; font-size: 12px; font-weight: 700;
+        }
+        .pricing-card h4 { font-size: 22px; font-weight: 800; margin-bottom: 10px; }
+        .pricing-card .price {
+            font-size: 42px; font-weight: 900; color: var(--primary); line-height: 1;
+        }
+        .pricing-card .price span { font-size: 16px; color: var(--gray); font-weight: 400; }
+        .pricing-card .price-period { font-size: 14px; color: var(--gray); margin-bottom: 25px; }
+        .pricing-features { list-style: none; text-align: left; margin-bottom: 30px; }
+        .pricing-features li {
+            padding: 10px 0; border-bottom: 1px solid #f0f0f0;
+            font-size: 14px; display: flex; align-items: center; gap: 10px;
+        }
+        .pricing-features li i { color: var(--secondary); font-size: 14px; }
+        .pricing-features li.disabled { color: #bbb; }
+        .pricing-features li.disabled i { color: #ddd; }
+
+        /* Demo Section */
+        .demo-section { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .demo-section .section-header h3, .demo-section .section-header p { color: white; }
+        .demo-section .section-tag { background: rgba(255,255,255,0.2); color: white; }
+
+        .demo-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+        }
+        .demo-features { list-style: none; }
+        .demo-features li {
+            padding: 15px 0; font-size: 16px; display: flex; align-items: center; gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .demo-features li i { font-size: 20px; color: var(--accent); }
+        .demo-cta { margin-top: 30px; }
+
+        /* Payment */
+        .payment-section { background: white; }
+        .payment-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+        }
+        .pix-info { text-align: center; }
+        .pix-info img { max-width: 300px; border-radius: var(--radius); box-shadow: var(--shadow-lg); }
+        .pix-details { margin-top: 20px; }
+        .pix-key {
+            background: var(--light-gray); padding: 15px; border-radius: 8px;
+            font-family: monospace; font-size: 16px; color: var(--dark);
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            cursor: pointer; transition: all 0.3s;
+        }
+        .pix-key:hover { background: var(--primary-light); }
+        .pix-key i { color: var(--primary); }
+
+        /* Contact */
+        .contact-section { background: var(--light-gray); }
+        .contact-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;
+        }
+        .contact-card {
+            background: white; border-radius: var(--radius); padding: 35px;
+            text-align: center; box-shadow: var(--shadow); transition: all 0.3s;
+        }
+        .contact-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+        .contact-card i {
+            font-size: 36px; color: var(--primary); margin-bottom: 15px;
+        }
+        .contact-card h4 { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+        .contact-card a {
+            color: var(--primary); text-decoration: none; font-weight: 600;
+            font-size: 15px;
+        }
+        .contact-card a:hover { text-decoration: underline; }
+
+        /* Footer */
+        footer {
+            background: var(--dark); color: white; padding: 60px 20px 30px;
+        }
+        .footer-container {
+            max-width: 1200px; margin: 0 auto;
+            display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+        }
+        .footer-brand p { color: rgba(255,255,255,0.7); margin-top: 15px; font-size: 14px; }
+        .footer-col h5 { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+        .footer-col a {
+            display: block; color: rgba(255,255,255,0.7); text-decoration: none;
+            padding: 8px 0; font-size: 14px; transition: color 0.3s;
+        }
+        .footer-col a:hover { color: white; }
+        .footer-bottom {
+            max-width: 1200px; margin: 40px auto 0; padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            text-align: center; color: rgba(255,255,255,0.5); font-size: 13px;
+        }
+
+        /* Animations */
+        .fade-in {
+            opacity: 0; transform: translateY(30px);
+            transition: all 0.6s ease;
+        }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .hero-container, .demo-container, .payment-container { grid-template-columns: 1fr; }
+            .features-grid, .pricing-grid, .stats-container, .contact-grid, .footer-container { grid-template-columns: repeat(2, 1fr); }
+            .hero-content h2 { font-size: 36px; }
+            nav { display: none; }
+            .mobile-menu-btn { display: block; }
+            .pricing-card.popular { transform: scale(1); }
+        }
+        @media (max-width: 600px) {
+            .features-grid, .pricing-grid, .stats-container, .contact-grid, .footer-container { grid-template-columns: 1fr; }
+            .hero-content h2 { font-size: 28px; }
+            section { padding: 60px 20px; }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px; z-index: 9999;
+            background: var(--dark); color: white; padding: 16px 24px;
+            border-radius: 10px; box-shadow: var(--shadow-lg);
+            display: flex; align-items: center; gap: 12px;
+            transform: translateY(100px); opacity: 0;
+            transition: all 0.4s ease;
+        }
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast i { color: var(--accent); font-size: 20px; }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="header-container">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-heartbeat"></i></div>
+                <div class="logo-text">
+                    <h1>FisioSalas</h1>
+                    <span>PRO v7.4</span>
+                </div>
+            </div>
+            <nav>
+                <a href="#recursos">Recursos</a>
+                <a href="#planos">Planos</a>
+                <a href="#demo">Demo</a>
+                <a href="#pagamento">Pagamento</a>
+                <a href="#contato">Contato</a>
+                <a href="#demo" class="btn btn-primary">Testar Grátis</a>
+            </nav>
+            <div class="mobile-menu-btn" onclick="toggleMobileMenu()"><i class="fas fa-bars"></i></div>
+        </div>
+    </header>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content fade-in">
+                <div class="hero-badges">
+                    <span class="badge"><i class="fas fa-cloud"></i> Sincronização Cloud</span>
+                    <span class="badge"><i class="fab fa-whatsapp"></i> WhatsApp Integrado</span>
+                    <span class="badge"><i class="fas fa-shield-alt"></i> Segurança Total</span>
+                </div>
+                <h2>Gestão Inteligente para Clínicas de Fisioterapia</h2>
+                <p>
+                    O FisioSalas Pro é o sistema completo para gerenciamento de salas, 
+                    profissionais, pacientes e faturamento. Sincronize em tempo real, 
+                    envie notificações via WhatsApp e tenha controle total da sua clínica 
+                    de qualquer dispositivo.
+                </p>
+                <div class="hero-buttons">
+                    <a href="#demo" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play-circle"></i> Acessar Demo
+                    </a>
+                    <a href="#planos" class="btn btn-outline btn-lg">
+                        <i class="fas fa-tag"></i> Ver Planos
+                    </a>
+                </div>
+            </div>
+            <div class="hero-visual fade-in">
+                <div class="dashboard-mockup">
+                    <div class="mockup-header">
+                        <strong style="color: var(--primary);"><i class="fas fa-calendar-alt"></i> Grade de Horários</strong>
+                        <span style="color: var(--gray); font-size: 12px;">Seg, 05/05/2026</span>
+                    </div>
+                    <div class="mockup-grid">
+                        <div class="mockup-cell">7:00</div>
+                        <div class="mockup-cell booked">Dr. Silva<br><small>Maria Oliveira</small></div>
+                        <div class="mockup-cell pilates">Dra. Santos<br><small>João Pedro</small></div>
+                        <div class="mockup-cell">Livre</div>
+
+                        <div class="mockup-cell">7:30</div>
+                        <div class="mockup-cell">Livre</div>
+                        <div class="mockup-cell pilates">Dr. Lima<br><small>Ana Costa</small></div>
+                        <div class="mockup-cell rpg">Dra. Ferreira<br><small>Carlos Souza</small></div>
+
+                        <div class="mockup-cell">8:00</div>
+                        <div class="mockup-cell booked">Dr. Silva<br><small>Pedro Alves</small></div>
+                        <div class="mockup-cell">Livre</div>
+                        <div class="mockup-cell">Livre</div>
+
+                        <div class="mockup-cell">8:30</div>
+                        <div class="mockup-cell">Livre</div>
+                        <div class="mockup-cell pilates">Dra. Santos<br><small>Luiza Mendes</small></div>
+                        <div class="mockup-cell rpg">Dr. Lima<br><small>Rafael Dias</small></div>
+                    </div>
+                    <div style="margin-top: 15px; display: flex; gap: 10px; justify-content: center;">
+                        <span style="font-size: 11px; padding: 4px 10px; background: var(--primary-light); color: var(--primary); border-radius: 10px;">✅ Confirmado</span>
+                        <span style="font-size: 11px; padding: 4px 10px; background: #fff3cd; color: #856404; border-radius: 10px;">⏳ Pendente</span>
+                        <span style="font-size: 11px; padding: 4px 10px; background: #d4edda; color: #155724; border-radius: 10px;">🏁 Finalizado</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-number">500+</div>
+                <div class="stat-label">Clínicas Atendidas</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">50K+</div>
+                <div class="stat-label">Agendamentos/Mês</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">99.9%</div>
+                <div class="stat-label">Uptime Garantido</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">4.9★</div>
+                <div class="stat-label">Avaliação dos Clientes</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features -->
+    <section id="recursos">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <span class="section-tag">Funcionalidades</span>
+                <h3>Tudo que sua clínica precisa em um só lugar</h3>
+                <p>Gerencie salas, profissionais, pacientes, faturamento e comunicação de forma integrada e inteligente.</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card fade-in">
+                    <div class="feature-icon" style="background: var(--primary-light); color: var(--primary);">
+                        <i class="fas fa-calendar-check"></i>
+                    </div>
+                    <h4>Agendamento Inteligente</h4>
+                    <p>Grade visual por salas e horários. Agendamentos recorrentes, controle de status (confirmado, pendente, finalizado, falta) e detecção automática de conflitos.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon" style="background: var(--secondary-light); color: var(--secondary);">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h4>Cadastro de Pacientes</h4>
+                    <p>Prontuário completo com histórico de atendimentos, vinculação a múltiplos profissionais, busca por celular e integração com agendamentos.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon" style="background: #e8fdf0; color: #128C7E;">
+                        <i class="fab fa-whatsapp"></i>
+                    </div>
+                    <h4>WhatsApp Integrado</h4>
+                    <p>Envie confirmações e lembretes automáticos para pacientes e profissionais. Mensagens personalizáveis com variáveis dinâmicas.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon" style="background: #fff8e1; color: #f39c12;">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h4>Faturamento & Relatórios</h4>
+                    <p>Controle financeiro por profissional, cliente ou período. Relatórios avançados de ocupação, faltas, ticket médio e projeções.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon" style="background: #fce4ec; color: #c2185b;">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                    </div>
+                    <h4>Sincronização Cloud</h4>
+                    <p>Dados sincronizados em tempo real entre todos os dispositivos. Backup automático, auditoria completa e resolução de conflitos.</p>
+                </div>
+                <div class="feature-card fade-in">
+                    <div class="feature-icon" style="background: #f3e5f5; color: #7b1fa2;">
+                        <i class="fas fa-lock"></i>
+                    </div>
+                    <h4>Segurança & Permissões</h4>
+                    <p>Autenticação por senha individual, controle de acesso por perfil, log de auditoria e criptografia de dados sensíveis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing -->
+    <section id="planos" class="pricing-section">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <span class="section-tag">Planos e Preços</span>
+                <h3>Escolha o plano ideal para sua clínica</h3>
+                <p>Invista na gestão profissional da sua clínica. Todos os planos incluem suporte técnico e atualizações.</p>
+            </div>
+            <div class="pricing-grid">
+                <!-- Demo -->
+                <div class="pricing-card fade-in">
+                    <h4><i class="fas fa-flask"></i> Demo</h4>
+                    <div class="price">Grátis<span></span></div>
+                    <div class="price-period">Acesso por 7 dias</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> 1 sala de teste</li>
+                        <li><i class="fas fa-check"></i> Até 3 profissionais</li>
+                        <li><i class="fas fa-check"></i> Agendamentos básicos</li>
+                        <li><i class="fas fa-check"></i> Visualização da grade</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Sincronização cloud</li>
+                        <li class="disabled"><i class="fas fa-times"></i> WhatsApp</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Relatórios avançados</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Faturamento</li>
+                    </ul>
+                    <a href="https://fisiosalas-demo.netlify.app" target="_blank" class="btn btn-outline" style="width: 100%; justify-content: center;">
+                        <i class="fas fa-play"></i> Testar Agora
+                    </a>
+                </div>
+
+                <!-- Padrão -->
+                <div class="pricing-card fade-in">
+                    <h4><i class="fas fa-star"></i> Padrão</h4>
+                    <div class="price">R$ 97<span>/mês</span></div>
+                    <div class="price-period">ou R$ 970/ano (2 meses grátis)</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Até 4 salas</li>
+                        <li><i class="fas fa-check"></i> Até 10 profissionais</li>
+                        <li><i class="fas fa-check"></i> Agendamentos completos</li>
+                        <li><i class="fas fa-check"></i> Cadastro de pacientes</li>
+                        <li><i class="fas fa-check"></i> Sincronização cloud</li>
+                        <li class="disabled"><i class="fas fa-times"></i> WhatsApp</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Relatórios avançados</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Faturamento</li>
+                    </ul>
+                    <a href="https://pay.fisiosalas.com/plano-padrao" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fas fa-shopping-cart"></i> Assinar Padrão
+                    </a>
+                </div>
+
+                <!-- Profissional -->
+                <div class="pricing-card popular fade-in">
+                    <div class="popular-badge">MAIS POPULAR</div>
+                    <h4><i class="fas fa-gem"></i> Profissional</h4>
+                    <div class="price">R$ 197<span>/mês</span></div>
+                    <div class="price-period">ou R$ 1.970/ano (2 meses grátis)</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Até 8 salas</li>
+                        <li><i class="fas fa-check"></i> Até 25 profissionais</li>
+                        <li><i class="fas fa-check"></i> Agendamentos completos</li>
+                        <li><i class="fas fa-check"></i> Cadastro de pacientes</li>
+                        <li><i class="fas fa-check"></i> Sincronização cloud</li>
+                        <li><i class="fas fa-check"></i> WhatsApp integrado</li>
+                        <li><i class="fas fa-check"></i> Relatórios avançados</li>
+                        <li class="disabled"><i class="fas fa-times"></i> Faturamento completo</li>
+                    </ul>
+                    <a href="https://pay.fisiosalas.com/plano-profissional" target="_blank" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                        <i class="fas fa-shopping-cart"></i> Assinar Profissional
+                    </a>
+                </div>
+
+                <!-- Full-MAX -->
+                <div class="pricing-card fade-in">
+                    <h4><i class="fas fa-crown"></i> Full-MAX</h4>
+                    <div class="price">R$ 397<span>/mês</span></div>
+                    <div class="price-period">ou R$ 3.970/ano (2 meses grátis)</div>
+                    <ul class="pricing-features">
+                        <li><i class="fas fa-check"></i> Salas ilimitadas</li>
+                        <li><i class="fas fa-check"></i> Profissionais ilimitados</li>
+                        <li><i class="fas fa-check"></i> Agendamentos completos</li>
+                        <li><i class="fas fa-check"></i> Cadastro de pacientes</li>
+                        <li><i class="fas fa-check"></i> Sincronização cloud</li>
+                        <li><i class="fas fa-check"></i> WhatsApp integrado</li>
+                        <li><i class="fas fa-check"></i> Relatórios avançados</li>
+                        <li><i class="fas fa-check"></i> Faturamento completo</li>
+                    </ul>
+                    <a href="https://pay.fisiosalas.com/plano-fullmax" target="_blank" class="btn btn-success" style="width: 100%; justify-content: center;">
+                        <i class="fas fa-crown"></i> Assinar Full-MAX
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="demo-section">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <span class="section-tag">Demonstração</span>
+                <h3>Experimente antes de comprar</h3>
+                <p>Acesse a versão demo completa e explore todas as funcionalidades do FisioSalas Pro sem compromisso.</p>
+            </div>
+            <div class="demo-container">
+                <div class="fade-in">
+                    <ul class="demo-features">
+                        <li><i class="fas fa-check-circle"></i> Grade de agendamento visual e intuitiva</li>
+                        <li><i class="fas fa-check-circle"></i> Cadastro de profissionais com senhas individuais</li>
+                        <li><i class="fas fa-check-circle"></i> Prontuário eletrônico de pacientes</li>
+                        <li><i class="fas fa-check-circle"></i> Notificações automáticas via WhatsApp</li>
+                        <li><i class="fas fa-check-circle"></i> Relatórios de ocupação e faturamento</li>
+                        <li><i class="fas fa-check-circle"></i> Painel administrativo completo</li>
+                        <li><i class="fas fa-check-circle"></i> Backup e restauração de dados</li>
+                        <li><i class="fas fa-check-circle"></i> Modo claro e escuro</li>
+                    </ul>
+                    <div class="demo-cta">
+                        <a href="https://fisiosalas-demo.netlify.app" target="_blank" class="btn btn-lg" style="background: white; color: var(--primary);">
+                            <i class="fas fa-external-link-alt"></i> Acessar Demo Online
+                        </a>
+                        <p style="margin-top: 15px; font-size: 14px; opacity: 0.8;">
+                            <i class="fas fa-info-circle"></i> Não requer cadastro. Dados de demonstração são resetados automaticamente.
+                        </p>
+                    </div>
+                </div>
+                <div class="fade-in" style="text-align: center;">
+                    <div style="background: rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 40px; backdrop-filter: blur(10px);">
+                        <i class="fas fa-laptop-code" style="font-size: 80px; opacity: 0.3; margin-bottom: 20px;"></i>
+                        <h4 style="font-size: 24px; margin-bottom: 15px;">Demo Interativa</h4>
+                        <p style="opacity: 0.8; margin-bottom: 25px;">
+                            Teste todas as funcionalidades em um ambiente seguro. 
+                            Explore a grade de horários, crie agendamentos e experimente 
+                            o painel administrativo completo.
+                        </p>
+                        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                            <span style="padding: 8px 16px; background: rgba(255,255,255,0.15); border-radius: 20px; font-size: 13px;">
+                                <i class="fas fa-clock"></i> Acesso 24h
+                            </span>
+                            <span style="padding: 8px 16px; background: rgba(255,255,255,0.15); border-radius: 20px; font-size: 13px;">
+                                <i class="fas fa-mobile-alt"></i> Responsivo
+                            </span>
+                            <span style="padding: 8px 16px; background: rgba(255,255,255,0.15); border-radius: 20px; font-size: 13px;">
+                                <i class="fas fa-wifi"></i> Sem instalação
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Section -->
+    <section id="pagamento" class="payment-section">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <span class="section-tag" style="background: #e8fdf0; color: var(--secondary);">Pagamento</span>
+                <h3>Pagamento via PIX</h3>
+                <p>Escaneie o QR Code ou copie a chave PIX para realizar o pagamento de forma rápida e segura.</p>
+            </div>
+            <div class="payment-container">
+                <div class="pix-info fade-in">
+                    <img src="qrcode_pix_fisiosalas.png" alt="QR Code PIX FisioSalas">
+                    <div class="pix-details">
+                        <p style="color: var(--gray); margin-bottom: 10px; font-size: 14px;">
+                            <i class="fas fa-info-circle"></i> Após o pagamento, envie o comprovante para:
+                        </p>
+                        <div class="pix-key" onclick="copyPixKey()">
+                            <i class="fas fa-copy"></i>
+                            <span id="pix-key-text">erasegurancainfo@gmail.com</span>
+                        </div>
+                        <p style="margin-top: 15px; font-size: 13px; color: var(--gray);">
+                            <i class="fas fa-university"></i> Banco: Qualquer instituição | Tipo: E-mail
+                        </p>
+                        <a href="mailto:erasegurancainfo@gmail.com?subject=Comprovante%20PIX%20-%20FisioSalas" 
+                           class="btn btn-success" style="margin-top: 20px;">
+                            <i class="fas fa-envelope"></i> Enviar Comprovante
+                        </a>
+                    </div>
+                </div>
+                <div class="fade-in">
+                    <h4 style="font-size: 24px; margin-bottom: 20px;"><i class="fas fa-shield-alt" style="color: var(--primary);"></i> Por que escolher o FisioSalas?</h4>
+                    <div style="display: grid; gap: 20px;">
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <div style="width: 50px; height: 50px; background: var(--primary-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-bolt" style="color: var(--primary); font-size: 20px;"></i>
+                            </div>
+                            <div>
+                                <h5 style="font-size: 16px; margin-bottom: 5px;">Ativação Imediata</h5>
+                                <p style="color: var(--gray); font-size: 14px;">Após confirmação do pagamento, sua licença é ativada em até 2 horas úteis.</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <div style="width: 50px; height: 50px; background: var(--secondary-light); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-headset" style="color: var(--secondary); font-size: 20px;"></i>
+                            </div>
+                            <div>
+                                <h5 style="font-size: 16px; margin-bottom: 5px;">Suporte Dedicado</h5>
+                                <p style="color: var(--gray); font-size: 14px;">Suporte técnico via email e WhatsApp durante todo o período da licença.</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <div style="width: 50px; height: 50px; background: #fff8e1; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-sync-alt" style="color: var(--accent); font-size: 20px;"></i>
+                            </div>
+                            <div>
+                                <h5 style="font-size: 16px; margin-bottom: 5px;">Atualizações Grátis</h5>
+                                <p style="color: var(--gray); font-size: 14px;">Todas as atualizações e novas funcionalidades incluídas durante a vigência do plano.</p>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 15px; align-items: flex-start;">
+                            <div style="width: 50px; height: 50px; background: #fce4ec; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <i class="fas fa-undo" style="color: #c2185b; font-size: 20px;"></i>
+                            </div>
+                            <div>
+                                <h5 style="font-size: 16px; margin-bottom: 5px;">Garantia de 7 Dias</h5>
+                                <p style="color: var(--gray); font-size: 14px;">Não ficou satisfeito? Solicite o reembolso integral em até 7 dias após a compra.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contato" class="contact-section">
+        <div class="section-container">
+            <div class="section-header fade-in">
+                <span class="section-tag">Contato</span>
+                <h3>Fale Conosco</h3>
+                <p>Tem dúvidas? Entre em contato. Estamos prontos para ajudar você a escolher a melhor solução.</p>
+            </div>
+            <div class="contact-grid">
+                <div class="contact-card fade-in">
+                    <i class="fas fa-envelope"></i>
+                    <h4>Email</h4>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 15px;">Envie suas dúvidas ou solicite uma demonstração personalizada.</p>
+                    <a href="mailto:erasegurancainfo@gmail.com">erasegurancainfo@gmail.com</a>
+                </div>
+                <div class="contact-card fade-in">
+                    <i class="fab fa-whatsapp" style="color: #25D366;"></i>
+                    <h4>WhatsApp</h4>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 15px;">Atendimento rápido para dúvidas e suporte técnico.</p>
+                    <a href="https://wa.me/5511999999999?text=Olá!%20Tenho%20interesse%20no%20FisioSalas" target="_blank">Iniciar Conversa</a>
+                </div>
+                <div class="contact-card fade-in">
+                    <i class="fas fa-question-circle"></i>
+                    <h4>Suporte</h4>
+                    <p style="color: var(--gray); font-size: 14px; margin-bottom: 15px;">Acesse nossa central de ajuda com tutoriais e FAQs.</p>
+                    <a href="#" onclick="alert('Central de Ajuda em desenvolvimento. Entre em contato pelo email.'); return false;">Ver Central de Ajuda</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="logo" style="color: white;">
+                    <div class="logo-icon" style="background: var(--primary);"><i class="fas fa-heartbeat"></i></div>
+                    <div class="logo-text">
+                        <h1 style="color: white;">FisioSalas</h1>
+                        <span style="color: rgba(255,255,255,0.6);">PRO v7.4</span>
+                    </div>
+                </div>
+                <p>Sistema completo de gestão para clínicas de fisioterapia. Desenvolvido com foco em eficiência, segurança e facilidade de uso.</p>
+                <div style="margin-top: 20px; display: flex; gap: 15px;">
+                    <a href="#" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none;"><i class="fab fa-instagram"></i></a>
+                    <a href="#" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none;"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" style="width: 40px; height: 40px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; text-decoration: none;"><i class="fab fa-youtube"></i></a>
+                </div>
+            </div>
+            <div class="footer-col">
+                <h5>Produto</h5>
+                <a href="#recursos">Funcionalidades</a>
+                <a href="#planos">Planos e Preços</a>
+                <a href="#demo">Demonstração</a>
+                <a href="#pagamento">Pagamento</a>
+            </div>
+            <div class="footer-col">
+                <h5>Suporte</h5>
+                <a href="#contato">Contato</a>
+                <a href="mailto:erasegurancainfo@gmail.com">Email</a>
+                <a href="#">FAQ</a>
+                <a href="#">Tutoriais</a>
+            </div>
+            <div class="footer-col">
+                <h5>Legal</h5>
+                <a href="#">Termos de Uso</a>
+                <a href="#">Privacidade</a>
+                <a href="#">Licença</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 FisioSalas Pro. Todos os direitos reservados. Desenvolvido por Edison.Apparecido</p>
+            <p style="margin-top: 5px;">Contato: erasegurancainfo@gmail.com</p>
+        </div>
+    </footer>
+
+    <!-- Toast -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">Chave PIX copiada!</span>
+    </div>
+
+    <script>
+        // Header scroll effect
+        window.addEventListener('scroll', () => {
+            const header = document.getElementById('header');
+            if (window.scrollY > 50) header.classList.add('scrolled');
+            else header.classList.remove('scrolled');
+        });
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+        });
+
+        // Fade in animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('visible');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+        // Copy PIX key
+        function copyPixKey() {
+            const key = document.getElementById('pix-key-text').innerText;
+            navigator.clipboard.writeText(key).then(() => {
+                showToast('Chave PIX copiada para a área de transferência!');
+            }).catch(() => {
+                // Fallback
+                const textarea = document.createElement('textarea');
+                textarea.value = key;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Chave PIX copiada!');
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // Mobile menu
+        function toggleMobileMenu() {
+            const nav = document.querySelector('nav');
+            nav.style.display = nav.style.display === 'flex' ? 'none' : 'flex';
+            nav.style.position = 'absolute';
+            nav.style.top = '70px';
+            nav.style.left = '0';
+            nav.style.right = '0';
+            nav.style.background = 'white';
+            nav.style.flexDirection = 'column';
+            nav.style.padding = '20px';
+            nav.style.boxShadow = '0 10px 30px rgba(0,0,0,0.1)';
+        }
+    </script>
+</body>
+</html>
